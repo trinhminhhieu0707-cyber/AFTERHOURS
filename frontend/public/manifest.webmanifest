@@ -1,0 +1,21 @@
+{
+  "name": "AFTERHOURS — Bưu Điện Đêm",
+  "short_name": "AFTERHOURS",
+  "description": "Không gian ẩn danh 18+ cho những đêm mất ngủ: Bưu Điện Thư Thất Lạc, 3 Cánh Cửa đồng mở khóa, thư chậm và Vé Đêm.",
+  "start_url": "/tonight",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#121116",
+  "theme_color": "#121116",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
+

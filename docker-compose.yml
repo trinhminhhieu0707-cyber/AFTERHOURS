@@ -1,0 +1,56 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: afterhours_postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-afterhours}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-afterhours_dev_pw}
+      POSTGRES_DB: ${POSTGRES_DB:-afterhours}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - afterhours_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-afterhours} -d ${POSTGRES_DB:-afterhours}"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: .
+    profiles: ["full"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-afterhours}:${POSTGRES_PASSWORD:-afterhours_dev_pw}@postgres:5432/${POSTGRES_DB:-afterhours}
+      SECRET_KEY: ${SECRET_KEY:-dev-only-change-me-in-production-32bytes-min}
+      MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+      SAFETY_DEV_STUB: ${SAFETY_DEV_STUB:-true}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-hashing}
+      EMBEDDING_DIM: ${EMBEDDING_DIM:-1024}
+    ports:
+      - "${API_PORT:-8000}:8000"
+    command: ["sh", "-c", "python -m app.db.migrate && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+
+  worker:
+    build: .
+    profiles: ["full"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-afterhours}:${POSTGRES_PASSWORD:-afterhours_dev_pw}@postgres:5432/${POSTGRES_DB:-afterhours}
+      SECRET_KEY: ${SECRET_KEY:-dev-only-change-me-in-production-32bytes-min}
+      MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY:-}
+      SAFETY_DEV_STUB: ${SAFETY_DEV_STUB:-true}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-hashing}
+      EMBEDDING_DIM: ${EMBEDDING_DIM:-1024}
+    command: ["python", "-m", "app.worker"]
+
+volumes:
+  afterhours_pgdata:

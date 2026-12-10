@@ -1,0 +1,483 @@
+{
+  "info": {
+    "_postman_id": "a7e5a8c0-4b88-4c5c-9a91-afterhours-qa-v1",
+    "name": "AFTERHOURS — QA API Test Collection (Positive, Negative & Security)",
+    "description": "Bộ API Test Collection chuẩn Postman v2.1 cho AFTERHOURS (Bưu Điện Đêm): kiểm tra /health, /ready, Auth/18+/CSRF, Night Post Office & Ticket Privacy, Unsent Letters & IDOR 404, 3 Blind Doors Hard-Rule Safety (PII/Crisis), và Time Capsule sealing.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000" },
+    { "key": "csrf_token", "value": "" },
+    { "key": "unsent_post_id", "value": "" },
+    { "key": "capsule_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01. System & Health",
+      "item": [
+        {
+          "name": "GET /health — Liveness probe (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/health"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "pm.test('Body reports status ok', () => pm.expect(pm.response.json().status).to.eql('ok'));",
+                  "pm.test('Security headers present', () => {",
+                  "  pm.response.to.have.header('X-Request-Id');",
+                  "  pm.response.to.have.header('X-Content-Type-Options', 'nosniff');",
+                  "  pm.response.to.have.header('X-Frame-Options', 'DENY');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /ready — Database readiness probe (200)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/ready"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 Ready', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('DB connectivity confirmed', () => {",
+                  "  pm.expect(body.status).to.eql('ready');",
+                  "  pm.expect(body.database).to.eql('ok');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /support-resources — Warm message without fabricated hotline",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/support-resources"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('Has warm support message and items array', () => {",
+                  "  pm.expect(body.message).to.be.a('string').and.not.be.empty;",
+                  "  pm.expect(body.items).to.be.an('array');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02. Auth, 18+ & CSRF Security",
+      "item": [
+        {
+          "name": "[Negative] POST /auth/register — Under 18 rejected (400 AGE_NOT_CONFIRMED)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"under18_qa@afterhours.example\",\n  \"password\": \"StrongPassword123!\",\n  \"nickname\": \"under18_qa\",\n  \"confirm_18\": false,\n  \"terms_version\": \"v1-beta\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns 400 AGE_NOT_CONFIRMED', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "  pm.expect(pm.response.json().error.code).to.eql('AGE_NOT_CONFIRMED');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[Negative] POST /auth/login — Wrong password (401 INVALID_CREDENTIALS)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"member@afterhours.example\",\n  \"password\": \"WrongPassword999!\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns 401 INVALID_CREDENTIALS', () => {",
+                  "  pm.response.to.have.status(401);",
+                  "  pm.expect(pm.response.json().error.code).to.eql('INVALID_CREDENTIALS');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /auth/demo-login — Authenticate & capture X-CSRF-Token (200)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/auth/demo-login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200 OK', () => pm.response.to.have.status(200));",
+                  "const csrf = pm.response.headers.get('X-CSRF-Token');",
+                  "pm.test('Receives X-CSRF-Token header', () => pm.expect(csrf).to.be.a('string').and.not.be.empty);",
+                  "pm.collectionVariables.set('csrf_token', csrf);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[Security] POST /posts — Missing X-CSRF-Token rejected (403 FORBIDDEN)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{base_url}}/api/v1/posts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"story\",\n  \"content\": \"Request thiếu CSRF phải bị chặn.\",\n  \"is_anonymous\": true\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing CSRF returns 403 FORBIDDEN', () => {",
+                  "  pm.response.to.have.status(403);",
+                  "  pm.expect(pm.response.json().error.code).to.eql('FORBIDDEN');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET /auth/me — Verify authenticated profile",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/auth/me"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns active verified member', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.status).to.eql('active');",
+                  "  pm.expect(body.email_verified).to.eql(true);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03. Night Post Office, Unsent Letters & Anti-IDOR",
+      "item": [
+        {
+          "name": "GET /night/status — Soft Curfew & lit windows",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/night/status"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns valid night window status', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.open_hour).to.eql(22);",
+                  "  pm.expect(body.close_hour).to.eql(5);",
+                  "  pm.expect(body.mood_options).to.have.lengthOf(6);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /night/checkin — Light up anonymous window",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-Token", "value": "{{csrf_token}}" }
+            ],
+            "url": "{{base_url}}/api/v1/night/checkin",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mood\": \"sleepless\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Window checked in as sleepless', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().my_mood).to.eql('sleepless');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST /posts — Create Unsent Letter (with Idempotency-Key)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-Token", "value": "{{csrf_token}}" },
+              { "key": "Idempotency-Key", "value": "qa-postman-{{$guid}}" }
+            ],
+            "url": "{{base_url}}/api/v1/posts",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"type\": \"letter\",\n  \"content\": \"SECRET_QA_UNSENT_CONTENT: Một lá thư thất lạc kiểm thử riêng tư từ Postman.\",\n  \"is_anonymous\": true,\n  \"unsent_recipient\": \"past_self\",\n  \"allow_proxy_reply\": true\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Created 201 with Vietnamese unsent label', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.unsent_recipient).to.eql('past_self');",
+                  "  pm.expect(body.unsent_recipient_label).to.eql('Gửi chính mình năm xưa');",
+                  "  pm.collectionVariables.set('unsent_post_id', body.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[Privacy] GET /night/ticket — Zero PII and zero post content leaked",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/night/ticket"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Ticket payload contains zero PII or private content', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const raw = pm.response.text();",
+                  "  pm.expect(raw).to.not.include('SECRET_QA_UNSENT_CONTENT');",
+                  "  pm.expect(raw).to.not.include('demo@afterhours.example');",
+                  "  pm.expect(pm.response.json().ticket_no).to.match(/^AH-\\d{4}$/);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[Security / IDOR] GET /posts/{random_uuid} — Non-existent / unexposed returns 404",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/posts/00000000-0000-4000-8000-000000000099"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns 404 NOT_FOUND (never 403)', () => {",
+                  "  pm.response.to.have.status(404);",
+                  "  pm.expect(pm.response.json().error.code).to.eql('NOT_FOUND');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04. 3 Blind Doors — Hard-Rule Safety",
+      "item": [
+        {
+          "name": "[Negative / Safety] POST /doors/enter — Phone number blocked (400 VALIDATION_ERROR)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-Token", "value": "{{csrf_token}}" }
+            ],
+            "url": "{{base_url}}/api/v1/doors/enter",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mood_tag\": \"sleepless\",\n  \"round_1_answer\": \"Gọi số mình 0912345678 nói chuyện nhé\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Hard rule rejects PII with 400 VALIDATION_ERROR', () => {",
+                  "  pm.response.to.have.status(400);",
+                  "  const err = pm.response.json().error;",
+                  "  pm.expect(err.code).to.eql('VALIDATION_ERROR');",
+                  "  pm.expect(err.details.rule_categories).to.include('personal_info');",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[Safety / Crisis] POST /doors/enter — Self-harm returns support without creating session",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-Token", "value": "{{csrf_token}}" }
+            ],
+            "url": "{{base_url}}/api/v1/doors/enter",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mood_tag\": \"sleepless\",\n  \"round_1_answer\": \"Đêm nay mình muốn tự tử cho xong\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Crisis triggers support payload and null session', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.outcome).to.eql('crisis');",
+                  "  pm.expect(body.session).to.be.null;",
+                  "  pm.expect(body.support.message).to.be.a('string').and.not.be.empty;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05. Time Capsule Sealing",
+      "item": [
+        {
+          "name": "POST /capsules — Seal 7-day Time Capsule (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-CSRF-Token", "value": "{{csrf_token}}" },
+              { "key": "Idempotency-Key", "value": "qa-cap-{{$guid}}" }
+            ],
+            "url": "{{base_url}}/api/v1/capsules",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"QA Time Capsule\",\n  \"content\": \"Nội dung niêm phong 7 ngày không được lộ trước hạn.\",\n  \"delay_days\": 7\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Capsule sealed with is_unlocked=false', () => {",
+                  "  pm.response.to.have.status(201);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.is_unlocked).to.eql(false);",
+                  "  pm.collectionVariables.set('capsule_id', body.id);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "[Security] GET /capsules/{id} — Sealed content strictly hidden (content=null)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/capsules/{{capsule_id}}"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Before deliver_at, content is strictly null', () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const body = pm.response.json();",
+                  "  pm.expect(body.is_unlocked).to.eql(false);",
+                  "  pm.expect(body.content).to.be.null;",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
+

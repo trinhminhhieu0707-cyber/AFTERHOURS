@@ -1,0 +1,173 @@
+name: Full-Stack CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  backend:
+    name: Backend (pytest + OpenAPI contract check)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: afterhours
+          POSTGRES_PASSWORD: afterhours_ci_pw
+          POSTGRES_DB: afterhours_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U afterhours -d afterhours_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install backend dependencies
+        run: pip install -r backend/requirements.txt
+
+      - name: Run full backend test suite (PostgreSQL + pgvector)
+        env:
+          APP_ENV: test
+          DATABASE_URL: postgresql://afterhours:afterhours_ci_pw@localhost:5432/afterhours_test
+          TEST_DATABASE_URL: postgresql://afterhours:afterhours_ci_pw@localhost:5432/afterhours_test
+          PYTHONPATH: backend
+        run: pytest
+
+      - name: Verify OpenAPI schema matches committed frontend/openapi.json
+        env:
+          APP_ENV: test
+          PYTHONPATH: backend
+        run: |
+          python -c "
+          import json
+          from app.main import app
+          live = app.openapi()
+          committed = json.load(open('frontend/openapi.json', encoding='utf-8'))
+          assert live == committed, 'frontend/openapi.json is out of sync with FastAPI schema. Re-export and run npm run gen:types.'
+          print(f'OpenAPI contract verified ({len(live[\"paths\"])} paths).')
+          "
+
+  frontend:
+    name: Frontend (TypeScript + Vitest + Next.js build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: Unit & static privacy tests (Vitest)
+        run: npm test
+
+      - name: Next.js production build
+        run: npm run build
+
+      - name: Validate QA Postman Collection & Test Cases CSV integrity
+        working-directory: .
+        run: |
+          python3 -c "
+          import csv, json
+          col = json.load(open('docs/qa/afterhours.postman_collection.json', encoding='utf-8'))
+          env = json.load(open('docs/qa/afterhours.postman_environment.json', encoding='utf-8'))
+          rows = list(csv.DictReader(open('docs/qa/test_cases.csv', encoding='utf-8-sig')))
+          assert len(col['item']) >= 5 and len(env['values']) >= 4
+          assert len(rows) >= 70
+          print(f'QA artifacts verified: {len(rows)} test cases, Postman collection valid.')
+          "
+
+  e2e:
+    name: Browser E2E (Playwright Chromium — Desktop & Mobile 390x844)
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: afterhours
+          POSTGRES_PASSWORD: afterhours_ci_pw
+          POSTGRES_DB: afterhours
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U afterhours -d afterhours"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: backend/requirements.txt
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install backend & frontend dependencies + Playwright Chromium
+        run: |
+          pip install -r backend/requirements.txt
+          cd frontend
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Migrate, seed dev accounts, build Next.js, and start servers
+        env:
+          APP_ENV: development
+          DATABASE_URL: postgresql://afterhours:afterhours_ci_pw@localhost:5432/afterhours
+          SAFETY_DEV_STUB: "true"
+          DEMO_MODE: "true"
+          EMBEDDING_PROVIDER: hashing
+          PYTHONPATH: backend
+        run: |
+          python -m app.db.migrate
+          python -m app.scripts.seed_dev
+          nohup uvicorn app.main:app --host 127.0.0.1 --port 8000 > /tmp/api.log 2>&1 &
+          cd frontend
+          npm run build
+          nohup npm run start > /tmp/web.log 2>&1 &
+          for i in $(seq 1 30); do
+            curl -sf http://127.0.0.1:8000/ready && curl -sf http://127.0.0.1:3000/manifest.webmanifest && break
+            sleep 1
+          done
+
+      - name: Run Playwright E2E suite
+        working-directory: frontend
+        run: npm run test:e2e
+
+      - name: Upload Playwright HTML Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: frontend/playwright-report/
+          retention-days: 7

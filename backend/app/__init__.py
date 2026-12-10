@@ -1,0 +1,2 @@
+"""AFTERHOURS backend package."""
+

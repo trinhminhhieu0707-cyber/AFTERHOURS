@@ -1,0 +1,56 @@
+"""Common Pydantic schemas and canonical error codes (docs/api_spec.md section 1 & 12)."""
+from __future__ import annotations
+
+from enum import Enum
+from typing import Any
+
+from pydantic import BaseModel, Field
+
+
+class ErrorCode(str, Enum):
+    VALIDATION_ERROR = "VALIDATION_ERROR"
+    AGE_NOT_CONFIRMED = "AGE_NOT_CONFIRMED"
+    TOKEN_INVALID_OR_EXPIRED = "TOKEN_INVALID_OR_EXPIRED"
+    UNAUTHENTICATED = "UNAUTHENTICATED"
+    INVALID_CREDENTIALS = "INVALID_CREDENTIALS"
+    FORBIDDEN = "FORBIDDEN"
+    ACCOUNT_RESTRICTED = "ACCOUNT_RESTRICTED"
+    EMAIL_NOT_VERIFIED = "EMAIL_NOT_VERIFIED"
+    MFA_REQUIRED = "MFA_REQUIRED"
+    ACTION_NOT_ALLOWED = "ACTION_NOT_ALLOWED"
+    CANNOT_REPLY_OWN_POST = "CANNOT_REPLY_OWN_POST"
+    CANNOT_RESONATE_OWN_POST = "CANNOT_RESONATE_OWN_POST"
+    CONFLICT_OF_INTEREST = "CONFLICT_OF_INTEREST"
+    NOT_FOUND = "NOT_FOUND"
+    EMAIL_TAKEN = "EMAIL_TAKEN"
+    NICKNAME_TAKEN = "NICKNAME_TAKEN"
+    POST_NOT_PUBLISHED = "POST_NOT_PUBLISHED"
+    POST_ALREADY_REMOVED = "POST_ALREADY_REMOVED"
+    ALREADY_RESONATED = "ALREADY_RESONATED"
+    THREAD_EXISTS = "THREAD_EXISTS"
+    THREAD_NOT_PENDING = "THREAD_NOT_PENDING"
+    FIRST_LETTER_NOT_DELIVERED = "FIRST_LETTER_NOT_DELIVERED"
+    THREAD_NOT_OPEN = "THREAD_NOT_OPEN"
+    MESSAGE_IN_FLIGHT = "MESSAGE_IN_FLIGHT"
+    THREAD_LIMIT_REACHED = "THREAD_LIMIT_REACHED"
+    CASE_ALREADY_CLAIMED = "CASE_ALREADY_CLAIMED"
+    CASE_ALREADY_RESOLVED = "CASE_ALREADY_RESOLVED"
+    LAST_ADMIN = "LAST_ADMIN"
+    RATE_LIMITED = "RATE_LIMITED"
+    INTERNAL_ERROR = "INTERNAL_ERROR"
+
+
+class ErrorDetail(BaseModel):
+    code: ErrorCode
+    message: str
+    details: Any | None = None
+    request_id: str
+
+
+class ErrorResponse(BaseModel):
+    error: ErrorDetail
+
+
+class AcceptedResponse(BaseModel):
+    status: str = Field(default="accepted", examples=["accepted"])
+

@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SafetyAgentOutput",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["risk_level", "categories", "support_recommended", "confidence", "reason"],
+  "properties": {
+    "risk_level": { "type": "string", "enum": ["none", "review", "crisis"] },
+    "categories": {
+      "type": "array",
+      "maxItems": 6,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "enum": [
+          "self_harm_imminent",
+          "self_harm_other",
+          "violence_threat",
+          "abuse_disclosure",
+          "minor_signal",
+          "sexual_content",
+          "harassment_hate",
+          "personal_info",
+          "spam_scam",
+          "illegal_activity",
+          "other_concern"
+        ]
+      }
+    },
+    "support_recommended": { "type": "boolean" },
+    "confidence": { "type": "string", "enum": ["low", "medium", "high"] },
+    "reason": { "type": "string", "maxLength": 240 }
+  }
+}

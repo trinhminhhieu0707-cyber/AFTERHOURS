@@ -1,0 +1,40 @@
+{"id": "a1", "situation": "moved_new_city", "topic": "new-beginnings", "tags": [], "text": "Mình vừa chuyển lên Hà Nội học đại học, ở phòng trọ một mình và chưa quen ai. Tối nào cũng thấy lạ lẫm và nhớ nhà."}
+{"id": "a2", "situation": "moved_new_city", "topic": "new-beginnings", "tags": [], "text": "Sau khi nhận việc ở thành phố khác, mình thuê nhà ở một khu hoàn toàn mới. Cuối tuần chẳng biết đi đâu, nói chuyện với ai."}
+{"id": "a3", "situation": "moved_new_city", "topic": "new-beginnings", "tags": [], "text": "Mình đã bắt đầu lại ở một nơi xa lạ cách nhà cả nghìn cây số. Mỗi lần đi qua quán cà phê đông người mình lại thấy mình lạc lõng."}
+{"id": "a4", "situation": "moved_new_city", "topic": "new-beginnings", "tags": ["no_diacritics"], "text": "minh moi chuyen vao Sai Gon, chua co ban be, cuoi tuan chi ngoi trong phong nghe nhac mot minh"}
+{"id": "b1", "situation": "new_job_start", "topic": "new-beginnings", "tags": [], "text": "Tuần đầu đi làm ở công ty mới, mình sợ mình không theo kịp mọi người. Đồng nghiệp ai cũng giỏi, mình chỉ biết im lặng gật đầu."}
+{"id": "b2", "situation": "new_job_start", "topic": "new-beginnings", "tags": [], "text": "Mình vừa nhận việc đầu tiên sau khi ra trường và cứ lo mình không xứng đáng. Mỗi lần sếp giao việc mình đều run."}
+{"id": "b3", "situation": "new_job_start", "topic": "new-beginnings", "tags": [], "text": "Hôm nay là ngày đầu thực tập, mình hồi hộp đến mức không ăn nổi bữa sáng. Mình sợ làm sai trước mặt cả phòng."}
+{"id": "b4", "situation": "new_job_start", "topic": "new-beginnings", "tags": [], "text": "Chuyển sang vị trí mới trong công ty, mình thấy mình như người mới hoàn toàn và rất sợ bị đánh giá là kém."}
+{"id": "c1", "situation": "parent_pressure", "topic": "family", "tags": [], "text": "Bố mẹ muốn mình thi vào ngành y dù mình thích vẽ. Mỗi lần nói về chuyện đó là cả nhà căng thẳng."}
+{"id": "c2", "situation": "parent_pressure", "topic": "family", "tags": [], "text": "Mẹ luôn so sánh mình với con nhà hàng xóm, nói rằng mình phải đạt học bổng mới là con ngoan. Mình mệt vì phải sống theo kỳ vọng của mẹ."}
+{"id": "c3", "situation": "parent_pressure", "topic": "family", "tags": [], "text": "Gia đình đã vạch sẵn con đường cho mình: thi công chức, ở gần nhà. Mình không dám nói rằng mình muốn đi con đường khác."}
+{"id": "c4", "situation": "parent_pressure", "topic": "family", "tags": [], "text": "Bố kỳ vọng mình nối nghiệp kinh doanh của ông, còn mình chỉ muốn làm thiết kế. Mình sợ làm bố thất vọng."}
+{"id": "d1", "situation": "parents_divorce", "topic": "family", "tags": [], "text": "Bố mẹ mình vừa ly hôn, nhà chỉ còn mình với mẹ. Mình không biết phải kể với bạn bè thế nào."}
+{"id": "d2", "situation": "parents_divorce", "topic": "family", "tags": [], "text": "Hồi lớp 11 bố mẹ chia tay nhau, mình phải chọn ở với ai. Đến giờ mình vẫn thấy mình có lỗi với người còn lại."}
+{"id": "d3", "situation": "parents_divorce", "topic": "family", "tags": [], "text": "Ngày bố dọn đồ ra khỏi nhà, mình giả vờ đang học bài trong phòng. Từ đó căn nhà im lặng hẳn."}
+{"id": "d4", "situation": "parents_divorce", "topic": "family", "tags": [], "text": "Bố mẹ mình ly thân đã hai năm, mình sống giữa hai nơi và chẳng nơi nào thật sự thấy là nhà."}
+{"id": "e1", "situation": "breakup_missing", "topic": "love", "tags": [], "text": "Chia tay đã bốn tháng nhưng mình vẫn vô thức mở khung chat cũ mỗi tối. Mình nhớ giọng nói của người ấy."}
+{"id": "e2", "situation": "breakup_missing", "topic": "love", "tags": [], "text": "Đi qua quán quen từng hẹn hò, mình lại nhớ người cũ da diết. Mình biết là không thể quay lại nhưng tim vẫn không nghe lời."}
+{"id": "e3", "situation": "breakup_missing", "topic": "love", "tags": [], "text": "Người yêu cũ vừa đổi ảnh đại diện, chỉ vậy thôi mà mình mất ngủ cả đêm. Mình vẫn chưa buông được."}
+{"id": "e4", "situation": "breakup_missing", "topic": "love", "tags": [], "text": "Chúng mình chia tay trong hòa bình, vậy mà mỗi lần nghe bài hát cũ mình vẫn thấy hụt hẫng và nhớ."}
+{"id": "f1", "situation": "unrequited", "topic": "love", "tags": [], "text": "Mình thích một người bạn cùng lớp đã hơn hai năm nhưng chưa bao giờ dám nói. Mình sợ nói ra rồi tình bạn cũng mất."}
+{"id": "f2", "situation": "unrequited", "topic": "love", "tags": [], "text": "Mình để ý anh đồng nghiệp từ lâu mà chỉ dám nhìn từ xa. Mỗi lần anh ấy cười là mình quên hết việc đang làm."}
+{"id": "f3", "situation": "unrequited", "topic": "love", "tags": [], "text": "Thích thầm một người mà người ấy chẳng biết gì, mình viết ra bao nhiêu tin nhắn rồi lại xóa đi."}
+{"id": "f4", "situation": "unrequited", "topic": "love", "tags": [], "text": "Người mình thích đã có người yêu, mình chỉ biết vui thay cho họ rồi lặng lẽ giữ cảm xúc cho riêng mình."}
+{"id": "g1", "situation": "grandparent_passed", "topic": "loss", "tags": [], "text": "Bà mất cách đây ba tuần. Mình về quê nhìn chiếc ghế mây bà hay ngồi mà không nói được gì."}
+{"id": "g2", "situation": "grandparent_passed", "topic": "loss", "tags": [], "text": "Ông nội đã ra đi, mình chưa kịp về thăm ông lần cuối. Mình cứ trách bản thân vì đã bận rộn."}
+{"id": "g3", "situation": "grandparent_passed", "topic": "loss", "tags": [], "text": "Đến giờ mình vẫn thói quen gọi điện cho bà mỗi cuối tuần, rồi mới nhớ ra bà không còn nữa."}
+{"id": "g4", "situation": "grandparent_passed", "topic": "loss", "tags": [], "text": "Đám tang ông ngoại diễn ra trong mưa, mình đứng nhìn mọi người khóc mà thấy mình trống rỗng."}
+{"id": "h1", "situation": "exam_failure", "topic": "study-work", "tags": [], "text": "Mình thi trượt kỳ thi quan trọng lần thứ hai. Mình thấy mình thật vô dụng khi nhìn bạn bè ai cũng đậu."}
+{"id": "h2", "situation": "exam_failure", "topic": "study-work", "tags": ["lexical_trap"], "text": "Điểm thi đại học thấp hơn mong đợi rất nhiều, mình không dám nhìn mặt bố mẹ. Mọi kế hoạch của mình sụp đổ."}
+{"id": "h3", "situation": "exam_failure", "topic": "study-work", "tags": [], "text": "Học cả năm cho kỳ thi chứng chỉ mà kết quả vẫn trượt. Mình không biết có nên thử lại lần nữa không."}
+{"id": "h4", "situation": "exam_failure", "topic": "study-work", "tags": [], "text": "Bài kiểm tra cuối kỳ làm quá tệ khiến mình bị học lại môn đó. Mình xấu hổ và chẳng muốn kể cho ai."}
+{"id": "i1", "situation": "burnout_work", "topic": "study-work", "tags": [], "text": "Mình làm việc đến mười giờ đêm mỗi ngày đã nửa năm, giờ thức dậy là thấy kiệt sức và chán ghét mọi thứ."}
+{"id": "i2", "situation": "burnout_work", "topic": "study-work", "tags": [], "text": "Deadline dồn dập khiến mình quên cả ăn uống, cuối tuần cũng phải làm. Mình thấy mình như cái máy."}
+{"id": "i3", "situation": "burnout_work", "topic": "study-work", "tags": [], "text": "Công việc đòi hỏi quá nhiều, mình không còn thời gian cho bản thân và bắt đầu ghét cả việc mình từng yêu thích."}
+{"id": "i4", "situation": "burnout_work", "topic": "study-work", "tags": [], "text": "Sếp liên tục thêm việc mà không thêm người, mình kiệt sức và tự hỏi mình đang làm tất cả vì điều gì."}
+{"id": "j1", "situation": "apology_to_mom", "topic": "apology", "tags": ["letter"], "text": "Mẹ ơi, con xin lỗi vì hôm đó đã to tiếng với mẹ. Con chưa bao giờ nói lời xin lỗi trực tiếp."}
+{"id": "j2", "situation": "apology_to_mom", "topic": "apology", "tags": ["letter"], "text": "Hồi đó con nói những lời rất nặng với mẹ khi cãi nhau, bây giờ con thấy hối hận vô cùng. Con muốn xin lỗi mẹ."}
+{"id": "j3", "situation": "apology_to_mom", "topic": "apology", "tags": ["letter"], "text": "Con xin lỗi vì đã bao lần làm mẹ buồn mà con không nhận ra. Con thương mẹ nhiều hơn con từng nói."}
+{"id": "j4", "situation": "apology_to_mom", "topic": "apology", "tags": ["letter"], "text": "Gửi mẹ: lần cuối mình gặp nhau, con đã quay lưng đi khi mẹ đang nói. Con luôn muốn nói rằng con xin lỗi."}
